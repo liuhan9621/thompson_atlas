@@ -2,6 +2,7 @@ import {useEffect, useRef, useState, type ReactNode} from "react";
 import {BookOpen, Check, Copy, FileText, Link2, PencilLine, X, Download} from "lucide-react";
 import katex from "katex";
 import "katex/dist/katex.min.css";
+import {GITHUB_ISSUES_URL} from "./config";
 import { groups, groupInfo, baseText, type Group, type Draft, type Entry } from "./model";
 import { Diagram } from "./Diagrams";
 import { evidence, priorityLabel, priorities, cfpPDF, paperKey } from "./model";
@@ -97,9 +98,9 @@ export function Guide({entries}:{entries:Entry[]}){
     {priorities.map(p=><p key={p}><strong>{priorityLabel(p)} ({entries.filter(e=>e.priority===p).length})</strong> · {evidence[p]}</p>)}
     <p>For a deduction from several papers, the record names the results used. The year can refer to the last input needed for the deduction. For an unnumbered result, follow the section and page cited in the record.</p>
     <h3>Contribute or correct a record</h3>
-    <p>Submit one result at a time. Include its hypotheses, original reference, precise theorem location and evidence of priority. For unnumbered results, give a page and section. Use “Suggest a revision” to preserve an existing record’s identifier. Editors check contributions before publication.</p>
+    <p>Submit one result at a time using <a href="#submit">Contribute</a> or “Suggest a revision” on an existing record. Both open a pre-filled public <a href={GITHUB_ISSUES_URL} target="_blank" rel="noopener noreferrer">GitHub Issue</a> with your hypotheses, original reference, precise theorem location and priority evidence so maintainers can review and merge it into the JSON catalogue.</p>
     <p>For a property already indexed under another group, reuse its exact index term. If the term is left blank, the title supplies it.</p>
-    <h3>Export records</h3><p>Download the current entries with their source links. Pending proposals and account details are excluded.</p>
+    <h3>Export records</h3><p>Download the current published entries with their source links as JSON.</p>
     <div className="line"><button className="primary" onClick={()=>download()}><Download/>All groups · JSON</button>
     {groups.map(g=><button key={g} className="secondary" onClick={()=>download(g)}><Download/>{g} only · JSON</button>)}</div>
   </section>;

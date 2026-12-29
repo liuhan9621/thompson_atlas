@@ -1,0 +1,57 @@
+name: New property submission
+description: Propose a new property record for Thompson's groups F, T, or V.
+title: "[New][F] "
+labels: ["submission"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Tip: You can also use the interactive form with live LaTeX preview at **Contribute** on the Thompson Atlas website to pre-fill this issue automatically.
+  - type: dropdown
+    id: group
+    attributes:
+      label: Group
+      options:
+        - F
+        - T
+        - V
+    validations:
+      required: true
+  - type: input
+    id: title
+    attributes:
+      label: Property (one-sentence summary)
+      placeholder: e.g. F is torsion-free
+    validations:
+      required: true
+  - type: input
+    id: index-term
+    attributes:
+      label: A–Z index term (optional)
+      placeholder: Short English phrase, e.g. Soficity
+  - type: textarea
+    id: statement
+    attributes:
+      label: Precise statement
+      description: Include all hypotheses, quantifiers, and conclusions. Inline LaTeX uses single $ signs.
+    validations:
+      required: true
+  - type: textarea
+    id: definition
+    attributes:
+      label: Definitions
+      description: Define the terms and notation used above.
+    validations:
+      required: true
+  - type: textarea
+    id: attribution
+    attributes:
+      label: Attribution & Source
+      description: Proof credited to, earliest year, paper title, authors, edition year, theorem/page locator, and HTTPS source/arXiv URLs.
+    validations:
+      required: true
+  - type: textarea
+    id: note
+    attributes:
+      label: Historical note (optional)
+      description: Distinguish earlier manuscripts, announcements, preprints, and journal publication.

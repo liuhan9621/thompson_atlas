@@ -1,0 +1,26 @@
+name: Revision or correction
+description: Suggest a correction, attribution update, or tighter reference for an existing record.
+title: "[Revision][F-001] "
+labels: ["revision"]
+body:
+  - type: input
+    id: record-id
+    attributes:
+      label: Record ID
+      placeholder: e.g. F-001, T-012, V-045
+    validations:
+      required: true
+  - type: textarea
+    id: changes
+    attributes:
+      label: Proposed revision
+      description: Specify the updated statement, definitions, attribution, or theorem locator (inline LaTeX uses single $ signs).
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Primary source & priority evidence
+      description: Include version-specific theorem/page references and HTTPS links (DOI, arXiv, etc.).
+    validations:
+      required: true

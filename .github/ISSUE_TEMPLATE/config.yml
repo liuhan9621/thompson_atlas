@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Use the interactive submission form (with live LaTeX preview)
+    url: https://liuhan9621.github.io/thompson_atlas/#submit
+    about: Fill out a structured submission with KaTeX preview, then open a pre-filled GitHub Issue.

@@ -2,7 +2,7 @@
 
 An English reference catalogue for Richard Thompson’s groups **F**, **T** and **V**. Browse by property, topic or year. The A–Z index groups shared terms on one line. Each record number opens the corresponding statement, definitions, proof attribution and source location.
 
-| Group | Model | Records in the initial catalogue |
+| Group | Model | Records in the catalogue |
 | --- | --- | ---: |
 | F | Unit interval | 280 |
 | T | Circle | 94 |
@@ -21,23 +21,40 @@ The initial catalogue contains 502 records under 444 index terms. The coverage i
 
 ## Run locally
 
-Use Node.js 22.13 or later and npm. From a fresh checkout, install the locked dependencies, build the app and initialize the local D1 database.
+Use Node.js 22 or later and npm.
 
 ```sh
 npm ci
-npm run build
-node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0000_redundant_marvex.sql
-npm run dev -- --host 127.0.0.1
+npm run dev
 ```
 
-Open [the local catalogue](http://127.0.0.1:5173/). Run the initial migration once per fresh local database. On subsequent visits, start the development server with the last command.
+Open [http://localhost:3000](http://localhost:3000).
 
-## Authentication and data
+To build the static site into `out/`:
 
-The catalogue ships as JSON. The submission and review features use a Cloudflare D1 binding named `DB`. The migration creates empty tables. Deployment metadata, account records, editorial data, local secrets and database files are excluded from this repository.
+```sh
+npm run build
+```
 
-Local development uses a simulated sign-in on loopback. Production requires a trusted authentication gateway that strips incoming identity headers and supplies authenticated user details to the application. Keep the worker behind that gateway. Configure `ATLAS_OWNER_EMAIL` privately in the hosting environment. This full-stack app requires a server runtime for the review workflow.
+For a subpath preview matching GitHub Pages:
+
+```sh
+NEXT_PUBLIC_BASE_PATH=/thompson_atlas npm run build
+```
+
+## Deploy to GitHub Pages
+
+This repository is configured as a fully static Next.js export (`output: "export"`) with automated deployment in [.github/workflows/deploy.yml](.github/workflows/deploy.yml).
+
+1. Ensure the repository visibility is **Public** (required for free GitHub Pages and public GitHub Issue submissions).
+2. Open repository **Settings → Pages**.
+3. Under **Build and deployment → Source**, select **GitHub Actions**.
+4. Push to `main` (or trigger **Deploy Thompson Atlas to GitHub Pages** manually in the **Actions** tab).
+
+The workflow automatically configures `NEXT_PUBLIC_BASE_PATH` (including seamless switching to `/` if you later attach a custom domain) and publishes `out/` with `public/.nojekyll`.
 
 ## Contributing
 
-For a correction, identify the record by its ID and include the statement with all hypotheses, a primary source, a version-specific theorem or page reference, and evidence for any priority claim. Use the existing index term when the same property holds for another group.
+Use **Contribute** or **Suggest a revision** on the website (with live KaTeX preview) to open a pre-filled public GitHub Issue, or open an issue directly using the templates in `.github/ISSUE_TEMPLATE/`.
+
+For a correction, identify the record by its ID and include the statement with all hypotheses, a primary source, a version-specific theorem or page reference, and evidence for any priority claim. Use the existing index term when the same property holds for another group. Maintainers merge approved submissions into `app/f.json`, `app/tv.json`, and `app/terms.json`, after which pushing to `main` automatically rebuilds and publishes the site.

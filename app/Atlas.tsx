@@ -1,12 +1,13 @@
 "use client";
 import {memo, useState, useEffect, useRef} from "react";
-import {ArrowDownWideNarrow, ArrowLeft, BookOpen, Check, ChevronDown, FileText, ListFilter, Plus, Search, ShieldCheck, X, Menu, LibraryBig, RefreshCw} from "lucide-react";
-import {groups, groupInfo, topics, priorities, priorityLabel, paperKey, propertyTerm, type Entry, type View, type Group} from "./model";
+import {ArrowDownWideNarrow, ArrowLeft, BookOpen, Check, ChevronDown, ExternalLink, FileText, ListFilter, Plus, Search, ShieldCheck, X, Menu, LibraryBig} from "lucide-react";
+import {assetPath, GITHUB_ISSUES_URL} from "./config";
+import {groups, groupInfo, topics, priorities, priorityLabel, paperKey, propertyTerm, type Entry, type Group} from "./model";
 import {Recent} from "./Recent";
 import {Alphabet, groupIndex, indexHash, parseIndex, type IndexRoute} from "./Alphabet";
 import {Diagram} from "./Diagrams";
 import {Formula, Guide, GroupNote, Panel, Record} from "./Reading";
-import {Desk, MySubmissions, SignIn, Submission, type Send} from "./Submissions";
+import {Submission} from "./Submissions";
 
 const modes={alphabet:"A–Z Index",topics:"By Topic",year:"By Year"} as const;
 type Mode=keyof typeof modes;
@@ -23,6 +24,9 @@ function parsePage(name:string):Page|null{
 }
 function browseHash(mode:Mode,group?:Group){
   return mode==="alphabet"?indexHash({group,letter:""}):mode+(group?"/"+group:"");
+}
+function navigateHash(target:string){
+  window.location.hash=target;
 }
 
 function clean(text:string){return text.normalize("NFKD").toLowerCase().replace(/[\u0300-\u036f\s,，·.\[\]$\\]/g,"");}
@@ -72,8 +76,7 @@ function Library({items}:{items:Entry[]}){
     })}
   </div>;
 }
-export default function Atlas({initial,login}:{initial:View;login:string}){
-  const [{entries,account},view]=useState(initial);
+export default function Atlas({entries}:{entries:Entry[]}){
   const [hash,route]=useState("alphabet");
   const [home,setHome]=useState("alphabet");
   const page=parsePage(home)!;
@@ -85,7 +88,6 @@ export default function Atlas({initial,login}:{initial:View;login:string}){
   const [filter,setFilter]=useState("");
   const [order,sort]=useState("");
   const [statements,showStatements]=useState(false);
-  const [busy,setBusy]=useState(false);
   const [toast,say]=useState("");
   const [error,warn]=useState("");
   const [menu,toggle]=useState(false);
@@ -93,13 +95,6 @@ export default function Atlas({initial,login}:{initial:View;login:string}){
   const keywords=q.trim();
   const papers=new Set(entries.map(paperKey)).size;
   const reset=()=>{setProof("");query("");setFilter("");sort("");};
-  async function reload(){
-    try{
-      const res=await fetch("/api/atlas",{cache:"no-store"});
-      if(!res.ok)throw Error();
-      view(await res.json());warn("");
-    }catch{warn("Unable to refresh. Check your connection and try again.");}
-  }
   useEffect(()=>{
     let first=true;
     let previousHome="alphabet";
@@ -131,7 +126,6 @@ export default function Atlas({initial,login}:{initial:View;login:string}){
         previousHome=browseHash("alphabet",name[0] as Group);setHome(previousHome);
       }
       route(name);first=false;
-      if(name==="mine"||name==="desk")void reload();
     }
     function keyboard(e:KeyboardEvent){
       if(e.key==="/"&&!document.querySelector("dialog[open]")&&e.target!==search.current && !(e.metaKey||e.ctrlKey)){
@@ -142,30 +136,19 @@ export default function Atlas({initial,login}:{initial:View;login:string}){
     update();window.addEventListener("hashchange",update);window.addEventListener("keydown",keyboard);
     return ()=>{window.removeEventListener("hashchange",update);window.removeEventListener("keydown",keyboard);};
   },[]);
-  useEffect(()=>{if(toast){const id=setTimeout(()=>say(""),3500);return ()=>clearTimeout(id);}},[toast]);
-  const send:Send=async(data,message,to)=>{
-    if(busy)return false;
-    setBusy(true);warn("");
-    try{
-      const res=await fetch("/api/atlas",{method:"POST",headers:{"content-type":"application/json","x-atlas":"1"},body:JSON.stringify(data)});
-      if(!res.ok){warn((await res.json() as {error:string}).error||"The request did not complete.");return false;}
-      await reload();say(message);if(to)location.hash=to;return true;
-    }catch{warn("No confirmation received. Refresh to check the submission status.");return false;}
-    finally{setBusy(false);}
-  };
+  useEffect(()=>{if(toast){const id=setTimeout(()=>say(""),4500);return ()=>clearTimeout(id);}},[toast]);
   function close(){history.replaceState(null,"","#"+home);route(home);warn("");}
   function showHome(){reset();toggle(false);window.scrollTo(0,0);}
   function choose(g?:Group){
     if(lib||recent)return;
-    location.hash=mode==="alphabet"?groupIndex(entries,q,page.letter,g):browseHash(mode,g);
+    navigateHash(mode==="alphabet"?groupIndex(entries,q,page.letter,g):browseHash(mode,g));
   }
   const here=entries.find(e=>e.id===hash);
-  const retry=hash.startsWith("retry/")?account.mine.find(p=>p.id===hash.slice(6)):undefined;
-  const previous=entries.find(e=>e.id===(retry?.entry||hash.split("/")[1]));
-  const isSubmit=hash==="submit"||hash.startsWith("edit/")||!!retry;
+  const previous=hash.startsWith("edit/")?entries.find(e=>e.id===hash.slice(5)):undefined;
+  const isSubmit=hash==="submit"||hash.startsWith("edit/");
   const definition=hash.startsWith("definition/")?groups.find(g=>hash.endsWith("/"+g)):undefined;
   const open=hash!==home;
-  const modalTitle=here?"Property   /   "+here.id:hash==="guide"?"About":hash==="desk"?"Review":hash==="mine"?"My submissions":isSubmit?(previous?"Suggest a revision":"Submit a property"):definition?"Definition":"Record unavailable";
+  const modalTitle=here?"Property   /   "+here.id:hash==="guide"?"About":isSubmit?(previous?"Suggest a revision":"Submit a property"):definition?"Definition":"Record unavailable";
   const eligible=alpha||recent?[]:entries.filter(e=>(!selected||e.group===selected) && matches(e,keywords));
   const items=eligible.filter(e=>(!filter||e.topic===filter) && (!proof||e.priority===proof));
   if(lib)items.sort((a,b)=>(order==="up"?1:-1)*(a.published-b.published));
@@ -178,14 +161,14 @@ export default function Atlas({initial,login}:{initial:View;login:string}){
     <a href="#guide">About</a>
   </>;
   const tools=<>
-    {account.signed && <a href="#mine" className="actionlink"><FileText/>My submissions</a>}
-    {account.editor && <a href="#desk" className="actionlink"><ShieldCheck/>Review{account.queue.length>0 && <small>{account.queue.length}</small>}</a>}
+    <a href={GITHUB_ISSUES_URL} target="_blank" rel="noopener noreferrer" className="actionlink"><ExternalLink/>Issues</a>
   </>;
   const message=<>{error && <div className="notice bad" role="alert">{error}<button className="icon" onClick={()=>warn("")}><X size={17}/></button></div>}
     {toast && <div className="notice" role="status">{toast}</div>}</>;
   return <>
     <header><div className="wrap headerline">
-      <a href="#alphabet" className="brand" onClick={showHome}><img src="/favicon.svg?v=3" width="35" height="35" alt=""/>Thompson Atlas</a>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <a href="#alphabet" className="brand" onClick={showHome}><img src={assetPath("/favicon.svg?v=3")} width="35" height="35" alt=""/>Thompson Atlas</a>
       <nav>{nav}</nav>
       <div className="right">{tools}<a className="primary" href="#submit"><Plus/>Contribute</a>
       <button aria-label="Navigation" aria-expanded={menu} className="hamburger icon" onClick={()=>toggle(!menu)}>{menu?<X/>:<Menu/>}</button></div>
@@ -248,9 +231,7 @@ export default function Atlas({initial,login}:{initial:View;login:string}){
     {open?<Panel key={hash} title={modalTitle} close={close}>
       {message}
       {here?<Record e={here} entries={entries}/>:definition?<GroupNote g={definition}/>:hash==="guide"?<Guide entries={entries}/>:
-        isSubmit?(account.signed?<Submission group={selected||"F"} {...{previous,retry,send,busy}}/>:<SignIn login={login}/>):
-        hash==="mine"?(account.signed?<><button className="subtle" onClick={reload}><RefreshCw/>Refresh</button><MySubmissions account={account}/></>:<SignIn login={login}/>):
-        hash==="desk"?(account.editor?<Desk {...{account,entries,send,busy,reload}}/>:<p>Only the owner and authorized editors can review submissions.</p>):<p>This record could not be found. Check the link or return to the index.</p>}
+        isSubmit?<Submission group={selected||"F"} previous={previous} onNotify={say} onWarn={warn}/>:<p>This record could not be found. Check the link or return to the index.</p>}
     </Panel>:message}
   </>;
 }

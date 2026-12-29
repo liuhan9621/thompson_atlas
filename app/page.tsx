@@ -1,8 +1,6 @@
-import { readView } from "./repository";
 import Atlas from "./Atlas";
-import { chatGPTSignInPath } from "./chatgpt-auth";
-export const dynamic="force-dynamic";
+import { seeds } from "./records";
 
-export default async function Home(){
-  return <Atlas initial={await readView()} login={chatGPTSignInPath("/#submit")} />;
+export default function Home() {
+  return <Atlas entries={seeds} />;
 }

@@ -24,16 +24,6 @@ export function propertyTerm(e:Draft){
   const title=e.title.trim().replace(/^\$?[FTV]\$? (?:is|has|admits) +/i,"").replace(/^(?:an?|the) +/i,"");
   return title.charAt(0).toUpperCase()+title.slice(1) || e.title;
 }
-export type Proposal = {
-  id: string; entry: string; base: string; payload: Draft; submitted: number;
-  status: "pending"|"approved"|"returned"; reason: string | null; decision: number | null;
-};
-export type Account = {
-  signed: boolean; owner: boolean; editor: boolean;
-  mine: Proposal[]; queue: Proposal[]; editors: string[];
-};
-export type View = {account: Account; entries: Entry[]};
-export const guest: Account = {signed:false,owner:false,editor:false,mine:[],queue:[],editors:[]};
 export const groupInfo = {
   F: {
     label: "Unit interval", space: "[0, 1]",
